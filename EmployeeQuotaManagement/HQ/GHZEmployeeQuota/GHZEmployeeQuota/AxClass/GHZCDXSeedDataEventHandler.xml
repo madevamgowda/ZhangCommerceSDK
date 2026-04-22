@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    CDX SEED DATA EVENT HANDLER: GHZCDXSeedDataEventHandler
+    Purpose : Registers the CDX seed data XML resource so Commerce Data Exchange
+              knows about the GHZRetailEmployeeQuota download job (GHZ7500).
+    Pattern : Subscribes to RetailCDXSeedDataBase.registerCDXSeedDataExtension delegate.
+              This is the same pattern used by ContosoRetailCDXSeedDataAX7EventHandler.
+
+    TRAINING NOTES FOR F&O DEVELOPERS:
+    - The [SubscribesTo] attribute wires up this method at compile time.
+      No runtime registration or configuration is needed.
+    - The resourceName string must match the AxResource file name exactly (without .xml).
+    - After deploying this model, navigate to:
+        Retail and Commerce > IT > Distribution schedule
+      Run "Initialize" to load the new GHZ7500 job and its subjob.
+    - You must run "Initialize" once per environment. It is idempotent.
+-->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+    <Name>GHZCDXSeedDataEventHandler</Name>
+    <SourceCode>
+        <Declaration><![CDATA[
+public class GHZCDXSeedDataEventHandler
+{
+}
+        ]]></Declaration>
+        <Methods>
+            <Method>
+                <Name>registerCDXSeedDataExtension</Name>
+                <Source><![CDATA[
+    /// <summary>
+    /// Registers the GHZ CDX seed data resource with the Commerce Data Exchange framework.
+    /// Triggered automatically when Retail CDX is initialized in HQ.
+    /// </summary>
+    [SubscribesTo(classStr(RetailCDXSeedDataBase), staticDelegateStr(RetailCDXSeedDataBase, registerCDXSeedDataExtension))]
+    public static void registerCDXSeedDataExtension(RetailCDXSeedDataBase _retailCDXSeedDataBase, boolean _forceUpdate)
+    {
+        // The resource name must match the AxResource file name exactly.
+        _retailCDXSeedDataBase.addExtensionSeedDataFile('RetailCDXSeedDataAX7_GHZEmpQuota', _forceUpdate);
+    }
+                ]]></Source>
+            </Method>
+        </Methods>
+    </SourceCode>
+</AxClass>

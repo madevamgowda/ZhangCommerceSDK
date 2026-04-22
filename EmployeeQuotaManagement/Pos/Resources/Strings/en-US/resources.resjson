@@ -1,0 +1,15 @@
+{
+  "ghz_employeePurchase_operationName":        "Employee Purchase",
+  "ghz_employeePurchase_enterIdTitle":         "Enter Employee ID",
+  "ghz_employeePurchase_enterIdPrompt":        "Scan badge or type Employee ID:",
+  "ghz_employeePurchase_confirmButton":        "Confirm",
+  "ghz_employeePurchase_cancelButton":         "Cancel",
+  "ghz_employeePurchase_discountApplied":      "20% staff discount applied.",
+  "ghz_employeePurchase_remainingQuota":       "Remaining quota this month: ",
+  "ghz_employeePurchase_offlineWarning":       "Quota data loaded from offline cache. Online sync recommended.",
+  "ghz_quotaExceeded_title":                  "Quota Exceeded — Manager Approval Required",
+  "ghz_quotaExceeded_overrideButton":         "Manager Override (Full Price)",
+  "ghz_quotaExceeded_cancelButton":           "Cancel Transaction",
+  "ghz_postCheckout_title":                   "Employee Purchase Complete",
+  "ghz_postCheckout_message":                 "Monthly quota updated for employee "
+}

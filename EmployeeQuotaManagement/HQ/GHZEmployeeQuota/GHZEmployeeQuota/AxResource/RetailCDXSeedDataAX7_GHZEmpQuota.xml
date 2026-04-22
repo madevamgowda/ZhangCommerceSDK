@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    CDX SEED DATA: RetailCDXSeedDataAX7_GHZEmpQuota
+    Purpose : Defines CDX job GHZ7500 and the download subjob that pushes
+              GHZRetailEmployeeQuota rows from HQ to the channel DB table
+              ext.GHZRETAILEMPLOYEEQUOTACACHE.
+
+    TRAINING NOTES FOR F&O DEVELOPERS:
+    - Job GHZ7500 is a new standalone job. You can alternatively piggyback on an
+      existing job (e.g., 1110 Customers) by adding the subjob to that job's
+      ScheduledByJobs list. A dedicated job is preferred for independent scheduling.
+
+    - The TargetTableName differs from AxTableName because the channel DB table
+      uses the GHZ prefix + CACHE suffix to indicate it is a local read cache.
+      This is a best practice — never use the same name as the HQ table.
+
+    - ReplicationCounterFieldName="RecId" is mandatory for all CDX download subjobs.
+      CDX uses RecId as a change-tracking cursor. The channel DB table MUST have
+      a RECID column that maps to the HQ table's RecId field.
+
+    - The AxFields list must include every field you want synced. Fields not listed
+      here will NOT be copied even if they exist in both table definitions.
+
+    - After deploying: Retail and Commerce > IT > Distribution schedule > Initialize.
+      Then assign the job to your store's channel and run it.
+-->
+<RetailCdxSeedData Name="AX7" ChannelDBSchema="ext" ChannelDBMajorVersion="7">
+    <Jobs>
+        <Job Id="GHZ7500" Description="Employee Purchase Quota Sync" />
+    </Jobs>
+    <Subjobs>
+        <Subjob Id="GHZRetailEmployeeQuota"
+                AxTableName="GHZRetailEmployeeQuota"
+                TargetTableName="GHZRETAILEMPLOYEEQUOTACACHE"
+                TargetTableSchema="ext"
+                ReplicationCounterFieldName="RecId">
+            <ScheduledByJobs>
+                <ScheduledByJob>GHZ7500</ScheduledByJob>
+            </ScheduledByJobs>
+            <AxFields>
+                <Field Name="EmployeeId" />
+                <Field Name="DataAreaId" />
+                <Field Name="QuotaYear" />
+                <Field Name="QuotaMonth" />
+                <Field Name="MonthlyQuotaLimit" />
+                <Field Name="UsedAmount" />
+                <Field Name="LastUpdatedDateTime" />
+                <Field Name="RecId" />
+            </AxFields>
+        </Subjob>
+    </Subjobs>
+</RetailCdxSeedData>

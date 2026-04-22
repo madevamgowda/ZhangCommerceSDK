@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DATA CONTRACT: GHZEmployeeQuotaInfo
+    Purpose : JSON-serializable data contract returned by the RTS methods.
+              Deserialized in CRT using SerializationHelper.
+    Key     : All fields tagged [DataMember] are included in JSON output.
+-->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+    <Name>GHZEmployeeQuotaInfo</Name>
+    <SourceCode>
+        <Declaration><![CDATA[
+/// <summary>
+/// Data contract returned by ghzGetEmployeeQuotaInfo real-time service method.
+/// JSON-serialized and passed back to CRT via container index 2.
+/// </summary>
+[DataContract]
+public class GHZEmployeeQuotaInfo
+{
+    private RetailStaffId   employeeId;
+    private DataAreaId      dataAreaId;
+    private int             quotaYear;
+    private int             quotaMonth;
+    private AmountCur       monthlyQuotaLimit;
+    private AmountCur       usedAmount;
+    private AmountCur       remainingAmount;
+}
+        ]]></Declaration>
+        <Methods>
+            <Method>
+                <Name>parmEmployeeId</Name>
+                <Source><![CDATA[
+    [DataMember('EmployeeId')]
+    public RetailStaffId parmEmployeeId(RetailStaffId _value = employeeId)
+    {
+        employeeId = _value;
+        return employeeId;
+    }
+                ]]></Source>
+            </Method>
+            <Method>
+                <Name>parmDataAreaId</Name>
+                <Source><![CDATA[
+    [DataMember('DataAreaId')]
+    public DataAreaId parmDataAreaId(DataAreaId _value = dataAreaId)
+    {
+        dataAreaId = _value;
+        return dataAreaId;
+    }
+                ]]></Source>
+            </Method>
+            <Method>
+                <Name>parmQuotaYear</Name>
+                <Source><![CDATA[
+    [DataMember('QuotaYear')]
+    public int parmQuotaYear(int _value = quotaYear)
+    {
+        quotaYear = _value;
+        return quotaYear;
+    }
+                ]]></Source>
+            </Method>
+            <Method>
+                <Name>parmQuotaMonth</Name>
+                <Source><![CDATA[
+    [DataMember('QuotaMonth')]
+    public int parmQuotaMonth(int _value = quotaMonth)
+    {
+        quotaMonth = _value;
+        return quotaMonth;
+    }
+                ]]></Source>
+            </Method>
+            <Method>
+                <Name>parmMonthlyQuotaLimit</Name>
+                <Source><![CDATA[
+    [DataMember('MonthlyQuotaLimit')]
+    public AmountCur parmMonthlyQuotaLimit(AmountCur _value = monthlyQuotaLimit)
+    {
+        monthlyQuotaLimit = _value;
+        return monthlyQuotaLimit;
+    }
+                ]]></Source>
+            </Method>
+            <Method>
+                <Name>parmUsedAmount</Name>
+                <Source><![CDATA[
+    [DataMember('UsedAmount')]
+    public AmountCur parmUsedAmount(AmountCur _value = usedAmount)
+    {
+        usedAmount = _value;
+        return usedAmount;
+    }
+                ]]></Source>
+            </Method>
+            <Method>
+                <Name>parmRemainingAmount</Name>
+                <Source><![CDATA[
+    [DataMember('RemainingAmount')]
+    public AmountCur parmRemainingAmount(AmountCur _value = remainingAmount)
+    {
+        remainingAmount = _value;
+        return remainingAmount;
+    }
+                ]]></Source>
+            </Method>
+        </Methods>
+    </SourceCode>
+</AxClass>

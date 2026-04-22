@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TABLE: GHZRetailEmployeeQuota
+    Purpose : Tracks monthly purchase quota usage per employee per legal entity.
+    CDX     : Downloaded to channel DB via subjob GHZRetailEmployeeQuota (job GHZ7500).
+    Notes   : SaveDataPerCompany=No because DataAreaId is an explicit field.
+              RecId is mandatory for CDX download subjob replication counter.
+-->
+<AxTable xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+    <Name>GHZRetailEmployeeQuota</Name>
+    <SourceCode>
+        <Declaration><![CDATA[
+public class GHZRetailEmployeeQuota extends common
+{
+}
+        ]]></Declaration>
+    </SourceCode>
+    <DeveloperDocumentation>Stores per-employee monthly purchase quota and usage for staff discount enforcement.</DeveloperDocumentation>
+    <FormRef>GHZRetailEmployeeQuota</FormRef>
+    <Label>Employee Purchase Quota</Label>
+    <SaveDataPerCompany>No</SaveDataPerCompany>
+    <TableGroup>WorksheetHeader</TableGroup>
+    <TitleField1>EmployeeId</TitleField1>
+    <TitleField2>QuotaMonth</TitleField2>
+    <DeleteActions />
+    <FieldGroups>
+        <AxTableFieldGroup>
+            <Name>AutoReport</Name>
+            <Fields>
+                <AxTableFieldGroupField>
+                    <DataField>EmployeeId</DataField>
+                </AxTableFieldGroupField>
+                <AxTableFieldGroupField>
+                    <DataField>DataAreaId</DataField>
+                </AxTableFieldGroupField>
+                <AxTableFieldGroupField>
+                    <DataField>QuotaYear</DataField>
+                </AxTableFieldGroupField>
+                <AxTableFieldGroupField>
+                    <DataField>QuotaMonth</DataField>
+                </AxTableFieldGroupField>
+                <AxTableFieldGroupField>
+                    <DataField>MonthlyQuotaLimit</DataField>
+                </AxTableFieldGroupField>
+                <AxTableFieldGroupField>
+                    <DataField>UsedAmount</DataField>
+                </AxTableFieldGroupField>
+            </Fields>
+        </AxTableFieldGroup>
+    </FieldGroups>
+    <Fields>
+        <AxTableField xmlns:d5p1="http://www.w3.org/2001/XMLSchema-instance" i:type="d5p1:AxTableFieldString">
+            <Name>EmployeeId</Name>
+            <AllowEdit>No</AllowEdit>
+            <AllowEditOnCreate>Yes</AllowEditOnCreate>
+            <ExtendedDataType>RetailStaffId</ExtendedDataType>
+            <Label>Employee ID</Label>
+            <Mandatory>Yes</Mandatory>
+        </AxTableField>
+        <AxTableField xmlns:d5p1="http://www.w3.org/2001/XMLSchema-instance" i:type="d5p1:AxTableFieldString">
+            <Name>DataAreaId</Name>
+            <AllowEdit>No</AllowEdit>
+            <AllowEditOnCreate>Yes</AllowEditOnCreate>
+            <ExtendedDataType>DataAreaId</ExtendedDataType>
+            <Label>Legal Entity</Label>
+            <Mandatory>Yes</Mandatory>
+        </AxTableField>
+        <AxTableField xmlns:d5p1="http://www.w3.org/2001/XMLSchema-instance" i:type="d5p1:AxTableFieldInt">
+            <Name>QuotaYear</Name>
+            <AllowEdit>No</AllowEdit>
+            <AllowEditOnCreate>Yes</AllowEditOnCreate>
+            <Label>Quota Year</Label>
+            <Mandatory>Yes</Mandatory>
+        </AxTableField>
+        <AxTableField xmlns:d5p1="http://www.w3.org/2001/XMLSchema-instance" i:type="d5p1:AxTableFieldInt">
+            <Name>QuotaMonth</Name>
+            <AllowEdit>No</AllowEdit>
+            <AllowEditOnCreate>Yes</AllowEditOnCreate>
+            <Label>Quota Month (1-12)</Label>
+            <Mandatory>Yes</Mandatory>
+        </AxTableField>
+        <AxTableField xmlns:d5p1="http://www.w3.org/2001/XMLSchema-instance" i:type="d5p1:AxTableFieldReal">
+            <Name>MonthlyQuotaLimit</Name>
+            <ExtendedDataType>AmountCur</ExtendedDataType>
+            <Label>Monthly Quota Limit</Label>
+        </AxTableField>
+        <AxTableField xmlns:d5p1="http://www.w3.org/2001/XMLSchema-instance" i:type="d5p1:AxTableFieldReal">
+            <Name>UsedAmount</Name>
+            <ExtendedDataType>AmountCur</ExtendedDataType>
+            <Label>Used Amount This Month</Label>
+        </AxTableField>
+        <AxTableField xmlns:d5p1="http://www.w3.org/2001/XMLSchema-instance" i:type="d5p1:AxTableFieldUtcDateTime">
+            <Name>LastUpdatedDateTime</Name>
+            <Label>Last Updated (UTC)</Label>
+        </AxTableField>
+    </Fields>
+    <FullTextIndexes />
+    <Indexes>
+        <AxTableIndex>
+            <Name>UniqueIdx</Name>
+            <AlternateKey>Yes</AlternateKey>
+            <Fields>
+                <AxTableIndexField>
+                    <DataField>EmployeeId</DataField>
+                </AxTableIndexField>
+                <AxTableIndexField>
+                    <DataField>DataAreaId</DataField>
+                </AxTableIndexField>
+                <AxTableIndexField>
+                    <DataField>QuotaYear</DataField>
+                </AxTableIndexField>
+                <AxTableIndexField>
+                    <DataField>QuotaMonth</DataField>
+                </AxTableIndexField>
+            </Fields>
+        </AxTableIndex>
+        <AxTableIndex>
+            <Name>RecIdIdx</Name>
+            <Fields>
+                <AxTableIndexField>
+                    <DataField>RecId</DataField>
+                </AxTableIndexField>
+            </Fields>
+        </AxTableIndex>
+    </Indexes>
+    <Mappings />
+    <Relations />
+    <StateMachines />
+</AxTable>

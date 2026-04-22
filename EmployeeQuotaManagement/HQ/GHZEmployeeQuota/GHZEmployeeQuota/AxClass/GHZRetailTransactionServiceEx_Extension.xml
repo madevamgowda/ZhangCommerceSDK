@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    CLASS EXTENSION: GHZRetailTransactionServiceEx_Extension
+    Purpose : Extends RetailTransactionServiceEx to expose two RTS methods consumed by CRT.
+              Both methods follow the mandatory container return contract:
+                index 0  = bool   (true = success)
+                index 1  = str    (error message, empty on success)
+                index 2+ = payload values
+
+    TRAINING NOTES FOR F&O DEVELOPERS:
+    - You cannot use inheritance here — RetailTransactionServiceEx is a framework class.
+      The [ExtensionOf] attribute is the only supported pattern.
+    - Methods MUST be public static; non-static methods are not callable via RTS.
+    - The container return type is required by the CRT InvokeExtensionMethodRealtimeRequest
+      dispatcher — it reads result by positional index, not by name.
+    - Always wrap the body in try/catch and return [false, errorMsg] on failure.
+      The CRT handler will surface the error message to the POS.
+    - ttsbegin/ttscommit/ttsabort must wrap any database write. Failing to ttsabort
+      in catch leaves open transactions that cause "cannot start a new transaction" errors.
+-->
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+    <Name>GHZRetailTransactionServiceEx_Extension</Name>
+    <SourceCode>
+        <Declaration><![CDATA[
+[ExtensionOf(classStr(RetailTransactionServiceEx))]
+public final class GHZRetailTransactionServiceEx_Extension
+{
+}
+        ]]></Declaration>
+        <Methods>
+            <Method>
+                <Name>ghzGetEmployeeQuotaInfo</Name>
+                <Source><![CDATA[
+    /// <summary>
+    /// Real-time service method: fetches the current monthly quota for an employee.
+    /// Called from CRT GetEmployeeQuotaDataService via InvokeExtensionMethodRealtimeRequest.
+    /// </summary>
+    /// <param name="_dataAreaId">Legal entity (company) of the store.</param>
+    /// <param name="_employeeId">Staff login ID matching RetailStaffTable.StaffId.</param>
+    /// <param name="_year">Calendar year (e.g. 2026).</param>
+    /// <param name="_month">Month number 1–12.</param>
+    /// <returns>
+    ///   container[0] bool   - true on success
+    ///   container[1] str    - error message (empty on success)
+    ///   container[2] str    - JSON array of GHZEmployeeQuotaInfo (single element)
+    /// </returns>
+    public static container ghzGetEmployeeQuotaInfo(
+        DataAreaId      _dataAreaId,
+        RetailStaffId   _employeeId,
+        int             _year,
+        int             _month)
+    {
+        int                     fromLine;
+        GHZRetailEmployeeQuota  quotaTable;
+        GHZEmployeeQuotaInfo    quotaInfo;
+
+        try
+        {
+            fromLine = Global::infologLine();
+
+            if (!_dataAreaId || !_employeeId)
+            {
+                return [false, 'EmployeeId and DataAreaId are required.', ''];
+            }
+
+            select firstonly quotaTable
+                where quotaTable.EmployeeId  == _employeeId
+                   && quotaTable.DataAreaId  == _dataAreaId
+                   && quotaTable.QuotaYear   == _year
+                   && quotaTable.QuotaMonth  == _month;
+
+            quotaInfo = new GHZEmployeeQuotaInfo();
+            quotaInfo.parmEmployeeId(_employeeId);
+            quotaInfo.parmDataAreaId(_dataAreaId);
+            quotaInfo.parmQuotaYear(_year);
+            quotaInfo.parmQuotaMonth(_month);
+
+            if (quotaTable.RecId)
+            {
+                quotaInfo.parmMonthlyQuotaLimit(quotaTable.MonthlyQuotaLimit);
+                quotaInfo.parmUsedAmount(quotaTable.UsedAmount);
+                quotaInfo.parmRemainingAmount(quotaTable.MonthlyQuotaLimit - quotaTable.UsedAmount);
+            }
+            else
+            {
+                // No record yet for this employee/period — treat as full quota available.
+                // A record will be created on the first purchase (ghzUpdateEmployeeQuotaUsage).
+                quotaInfo.parmMonthlyQuotaLimit(500.00);
+                quotaInfo.parmUsedAmount(0.00);
+                quotaInfo.parmRemainingAmount(500.00);
+            }
+
+            // Serialize to JSON. CRT uses SerializationHelper.DeserializeObjectDataContractFromJson
+            // to deserialize the returned string back into EmployeeQuotaInfo entity.
+            System.Collections.ArrayList list = new System.Collections.ArrayList();
+            list.Add(quotaInfo);
+
+            System.Type[] typeArray = new System.Type[1]();
+            typeArray.SetValue(quotaInfo.GetType(), 0);
+
+            str quotaJson = RetailTransactionService::SerializeToJson(list, typeArray);
+            return [true, '', quotaJson];
+        }
+        catch
+        {
+            str errorMessage = RetailTransactionServiceUtilities::getInfologMessages(fromLine);
+            return [false, errorMessage, ''];
+        }
+    }
+
+    /// <summary>
+    /// Real-time service method: deducts a purchase amount from the employee's monthly quota.
+    /// Called from CRT CheckoutCartQuotaUpdateTrigger (OnExecuted — post-checkout).
+    /// Non-fatal: if this call fails, CDX will reconcile on the next sync cycle.
+    /// </summary>
+    /// <param name="_dataAreaId">Legal entity of the store.</param>
+    /// <param name="_employeeId">Staff login ID.</param>
+    /// <param name="_year">Calendar year.</param>
+    /// <param name="_month">Month number 1–12.</param>
+    /// <param name="_amountToDeduct">Net transaction amount to deduct from UsedAmount.</param>
+    /// <returns>
+    ///   container[0] bool   - true on success
+    ///   container[1] str    - error message (empty on success)
+    ///   container[2] str    - new UsedAmount as string (for CRT logging)
+    /// </returns>
+    public static container ghzUpdateEmployeeQuotaUsage(
+        DataAreaId      _dataAreaId,
+        RetailStaffId   _employeeId,
+        int             _year,
+        int             _month,
+        AmountCur       _amountToDeduct)
+    {
+        int                     fromLine;
+        GHZRetailEmployeeQuota  quotaTable;
+
+        try
+        {
+            fromLine = Global::infologLine();
+
+            if (!_dataAreaId || !_employeeId || _amountToDeduct <= 0)
+            {
+                return [false, 'Invalid parameters: EmployeeId, DataAreaId, and a positive amount are required.', '0'];
+            }
+
+            ttsbegin;
+
+            select forupdate quotaTable
+                where quotaTable.EmployeeId  == _employeeId
+                   && quotaTable.DataAreaId  == _dataAreaId
+                   && quotaTable.QuotaYear   == _year
+                   && quotaTable.QuotaMonth  == _month;
+
+            if (!quotaTable.RecId)
+            {
+                // First purchase this period — insert a new record.
+                quotaTable.EmployeeId           = _employeeId;
+                quotaTable.DataAreaId           = _dataAreaId;
+                quotaTable.QuotaYear            = _year;
+                quotaTable.QuotaMonth           = _month;
+                quotaTable.MonthlyQuotaLimit    = 500.00;
+                quotaTable.UsedAmount           = _amountToDeduct;
+                quotaTable.LastUpdatedDateTime  = DateTimeUtil::utcNow();
+                quotaTable.insert();
+            }
+            else
+            {
+                quotaTable.UsedAmount           += _amountToDeduct;
+                quotaTable.LastUpdatedDateTime  = DateTimeUtil::utcNow();
+                quotaTable.update();
+            }
+
+            ttscommit;
+        }
+        catch
+        {
+            ttsabort;
+            str errorMessage = RetailTransactionServiceUtilities::getInfologMessages(fromLine);
+            return [false, errorMessage, '0'];
+        }
+
+        return [true, '', num2Str(quotaTable.UsedAmount, 10, 2, 1, 1)];
+    }
+
+                ]]></Source>
+            </Method>
+        </Methods>
+    </SourceCode>
+</AxClass>

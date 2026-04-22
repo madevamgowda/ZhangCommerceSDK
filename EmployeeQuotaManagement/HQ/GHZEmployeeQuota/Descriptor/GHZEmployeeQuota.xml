@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxModelDescriptor xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+    <AppliedUpdates />
+    <Description>Employee Purchase Quota Management model for D365 Commerce training.</Description>
+    <DisplayName>GHZ Employee Quota</DisplayName>
+    <Id>6ee8b6d7-3f14-4c1a-b2a9-9d1e8a3f5c02</Id>
+    <IsFlat>false</IsFlat>
+    <Layer>ISV</Layer>
+    <Locked>false</Locked>
+    <ModelGroupId>b6b7d3c5-1234-4e2a-9b1c-8f3e7d4a2c11</ModelGroupId>
+    <ModifiedDate>2024-01-01T00:00:00</ModifiedDate>
+    <ModifiedDateTime>2024-01-01T00:00:00Z</ModifiedDateTime>
+    <Name>GHZEmployeeQuota</Name>
+    <Publisher>GHZ Ltd.</Publisher>
+    <References>
+        <AxModelRef>
+            <Name>ApplicationFoundation</Name>
+        </AxModelRef>
+        <AxModelRef>
+            <Name>ApplicationPlatform</Name>
+        </AxModelRef>
+        <AxModelRef>
+            <Name>RetailChannelDatabase</Name>
+        </AxModelRef>
+        <AxModelRef>
+            <Name>RetailCDXExtensions</Name>
+        </AxModelRef>
+    </References>
+    <Version>1.0.0.0</Version>
+</AxModelDescriptor>
